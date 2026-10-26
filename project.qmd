@@ -98,7 +98,15 @@ example_plot <- ggplot(mpg, aes(x = displ, y = hwy)) +
 
 # About the Data {scrolling="true"}
 
-[Your answer here.]
+Proposition 50 is a law that suspended the usage of the independent redistricting commission's map in California and replaced it with a gerrymandered map created by the California legislature which will be used until 2030. Prop 50 was created to offset gerrymandering in Republican states to prevent them from holding onto power in the House of Representatives. 
+
+The data this project uses is taken from the Statewide Database, a redistricting database run by the University of California Berkeley Law School. The voting data is collected from the County Registrar of Voters or County Clerks in each of the 58 counties, and the population data is collected from the Census. The units of geography, in order of size, are Census block, SV precincts, SR precincts, districts, and counties. SV precincts are created by each county and change from year to year, while SR precincts are aggregations of SV precincts created by the database staff designed to stay stable from year to year. 
+
+| File Name | Source | Unit of observation |
+|:----------|:------:|:-------------------:|
+|state_g24_sov_data_by_g24_srprec.csv|County Registrar of Voters/County Clerks ultimately|SR precinct|
+|g24-results-by-district.xlsx|Unknown|A cross of county and congressional district|
+|g24-candidates-by-district.csv||Statewide Database|A candidate, district, and district-type combination|
 
 # Data Cleaning
 
