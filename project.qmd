@@ -52,16 +52,31 @@ project_files/ folder, the _extensions/ folder, and data/clean/.
 #| include: false
 # Load the packages you use here.
 library(tidyverse)
+library(gt)
+library(sf)
 ```
 
 ```{r}
 #| label: part-2
 #| include: false
-# Your code here.
+svprec_data_2024 <- read_csv("data/state_g24_sov_data_by_g24_srprec.csv")
 
-# Example (delete): save the plot as an object; the Data Cleaning page prints it.
-example_plot <- ggplot(mpg, aes(x = displ, y = hwy)) +
-  geom_point()
+svprec_data_2024 <- svprec_data_2024 |> select(COUNTY, FIPS, SRPREC, ELECTION, SRPREC_KEY, GEO_TYPE, ADDIST, CDDIST, SDDIST, BEDIST, TOTREG, TOTVOTE, CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, CNGREP02)
+masked_values_to_NA_converter <- function(column) {
+    removed_asterixs <- str_replace(column, pattern = fixed("***"), replacement = NA_character_)
+    removed_asterixs[removed_asterixs == ""] <- NA_character_
+    cleaned_col <- as.numeric(removed_asterixs)
+    stopifnot(any(is.na(cleaned_col) & !is.na(removed_asterixs)))
+    return(cleaned_col)
+}
+
+NA_coerced_svprec_2024 <- svprec_data_2024 |>  mutate(
+    CNGDEM01 = masked_values_to_NA_converter(CNGDEM01),
+    CNGDEM02 = masked_values_to_NA_converter(CNGDEM02),
+    CNGIND01 = masked_values_to_NA_converter(CNGIND01),
+    CNGREP01 = masked_values_to_NA_converter(CNGREP01),
+    CNGREP02 = masked_values_to_NA_converter(CNGREP02)
+)
 ```
 
 ```{r}
@@ -106,7 +121,7 @@ The data this project uses is taken from the Statewide Database, a redistricting
 |:----------|:------:|:-------------------:|
 |state_g24_sov_data_by_g24_srprec.csv|County Registrar of Voters/County Clerks ultimately|SR precinct|
 |g24-results-by-district.xlsx|Unknown|A cross of county and congressional district|
-|g24-candidates-by-district.csv||Statewide Database|A candidate, district, and district-type combination|
+|g24-candidates-by-district.csv|Statewide Database|A candidate, district, and district-type combination|
 
 # Data Cleaning
 
