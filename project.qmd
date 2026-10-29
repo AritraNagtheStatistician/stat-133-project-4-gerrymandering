@@ -59,20 +59,30 @@ library(sf)
 ```{r}
 #| label: part-2
 #| include: false
-svprec_data_2024 <- read_csv("data/state_g24_sov_data_by_g24_srprec.csv")
+srprec_data_2024_raw <- read_csv("data/state_g24_sov_data_by_g24_srprec.csv")
 
-evidence_table <- svprec_data_2024 |> filter(
+
+
+srprec_data_2024_step_1 <- srprec_data_2024_raw |> select(COUNTY, FIPS, SRPREC, ELECTION, SRPREC_KEY, GEO_TYPE, ADDIST, CDDIST, SDDIST, BEDIST, TOTREG, TOTVOTE, CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, CNGREP02)
+
+
+srprec_data_2024_step_2 <- srprec_data_2024_step_1 |> mutate(
+    COUNTY = as.factor(COUNTY), FIPS = as.factor(FIPS), SRPREC = as.factor(SRPREC), ELECTION = as.factor(ELECTION), 
+    SRPREC_KEY = as.factor(SRPREC_KEY), GEO_TYPE = as.factor(GEO_TYPE), ADDIST = as.factor(ADDIST), CDDIST = as.factor(CDDIST), SDDIST = as.factor(SDDIST), BEDIST = as.factor(BEDIST)
+) # change types to unordered factors for all columns with categorical variables
+
+evidence_table <- srprec_data_2024_step_2 |> filter(
     when_any(CNGDEM01 == "***", CNGDEM02 == "***", CNGIND01 == "***", CNGREP01 == "***",  CNGREP02 == "***")
-) |> gt()
-svprec_data_2024 <- svprec_data_2024 |> select(COUNTY, FIPS, SRPREC, ELECTION, SRPREC_KEY, GEO_TYPE, ADDIST, CDDIST, SDDIST, BEDIST, TOTREG, TOTVOTE, CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, CNGREP02)
-masked_values_to_NA_converter <- function(column) {
-    removed_asterixs <- str_replace(column, pattern = fixed("***"), replacement = NA_character_)
-    cleaned_col <- as.numeric(removed_asterixs)
-    stopifnot(sum(is.na(cleaned_col)) != sum(is.na(column[column == "***"])))
-    return(cleaned_col)
-}
+) |> gt() # table showing the problem of the disguised missing values
 
-NA_coerced_svprec_2024 <- svprec_data_2024 |>  mutate(
+masked_values_to_NA_converter <- function(column) {
+    removed_asterixs <- str_replace(column, pattern = fixed("***"), replacement = NA_character_) # replaces "***" with an NA value
+    cleaned_col <- as.integer(removed_asterixs) # converts to a numeric type from a character type
+    stopifnot(sum(is.na(cleaned_col)) == sum(column == "***")) # checks if "***" are the only disguised missing values
+    return(cleaned_col)
+} 
+
+NA_coerced_srprec_2024 <- srprec_data_2024_step_2 |>  mutate(
     CNGDEM01 = masked_values_to_NA_converter(CNGDEM01),
     CNGDEM02 = masked_values_to_NA_converter(CNGDEM02),
     CNGIND01 = masked_values_to_NA_converter(CNGIND01),
@@ -80,9 +90,14 @@ NA_coerced_svprec_2024 <- svprec_data_2024 |>  mutate(
     CNGREP02 = masked_values_to_NA_converter(CNGREP02)
 )
 
-num_rows_affected <- NA_coerced_svprec_2024 |> filter(
+num_rows_affected <- NA_coerced_srprec_2024 |> filter(
     when_any(is.na(CNGDEM01), is.na(CNGDEM02), is.na(CNGIND01), is.na(CNGREP01), is.na(CNGREP02))
 ) |> count()
+
+renamed_srprec <- NA_coerced_srprec_2024 |> rename(County = COUNTY, fips_code = FIPS, sr_precinct = SRPREC, election_type = ELECTION, srcprec_key = SRPREC_KEY,  geography_type = GEO_TYPE,  assembly_district = ADDIST, congressional_district = CDDIST , senate_district = SDDIST,  equalization_board_district = BEDIST, total_registrations = TOTREG, total_votes = TOTVOTE, congress_rep_D_1_votes = CNGDEM01, 
+congress_rep_D_2_votes = CNGDEM02, congress_rep_independent_votes = CNGIND01, congress_rep_R_1_votes = CNGREP01, congress_rep_R_2_votes = CNGREP02
+) # make names more readable to viewers; did at end to prevent excessively long code in earlier steps
+
 ```
 
 ```{r}
@@ -131,12 +146,32 @@ The data this project uses is taken from the Statewide Database, a redistricting
 
 # Data Cleaning
 
-[Your answer here.]
+## Row
+
+The first problem I ran into is that the classes of many of the columns did not correspond to their actual meanings. For example, ADDIST had a numeric class when it should have been an unordered factor, as it is a categorical variable for the Assembly district, while CNGDEM01 had a character class when it should have been a numeric. 
+
+Evidence for the problem: 
 
 ```{r}
-#| title: "Example: delete this"
-example_plot
+column_classes <- sapply(srprec_data_2024_raw, class)
+names(column_classes) <- names(srprec_data_2024_raw)
+column_classes |> as.data.frame() |> gt()
 ```
+
+I fixed this problem by converting all of the columns that corresponded to categories into unordered factors. The COUNTY, FIPS, SRPREC, ELECTION, SRPREC_KEY, and GEO_TYPE columns were converted from character vectors to unordered factors, while the ADDIST, CDDIST, SDDIST, and BEDIST columns were converted from numeric vectors to unordered factors. 
+
+## Row
+
+The next problem I needed to fix was that the missing values for the CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, and CNGREP02 columns were disguised as "\*\*\*". In this context, "\*\*\*" represents a district where contest-specific vote counts were masked for privacy in districts with less than 10 total votes. Since these values are unknown, they have to be treated as NA. 
+
+Evidence for the problem: 
+```{r}
+evidence_table <- srprec_data_2024_step_2 |> filter(
+    when_any(CNGDEM01 == "***", CNGDEM02 == "***", CNGIND01 == "***", CNGREP01 == "***",  CNGREP02 == "***")
+) |> gt() # table showing the problem of the disguised missing values
+```
+
+I fixed this problem by converting all the "\*\*\*" values into missing values. ```{r}num_rows_affected``` were affected. 
 
 {{< page-code part-2 >}}
 

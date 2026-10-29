@@ -145,7 +145,38 @@ project_files/ folder, the _extensions/ folder, and data/clean/.
 <div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
 <div class="card-body html-fill-item html-fill-container">
 <p>Proposition 50 is a law that suspended the usage of the independent redistricting commission’s map in California and replaced it with a gerrymandered map created by the California legislature which will be used until 2030. Prop 50 was created to offset gerrymandering in Republican states to prevent them from holding onto power in the House of Representatives.</p>
-<p>The data this project uses is taken from the Statewide Database, a redistricting database run by the University of California Berkeley Law School. The voting data is collected from the County Registrar of Voters or County Clerks in each of the 58 counties, and the population data is collected from the Census. The units of geography, in order of size, are Census block, SV precincts, SC precincts, districts, and counties. SV precincts are created by each county and change from year to year, while SC precincts are aggregations of SV precincts created by the database staff designed to stay stable from year to year.</p>
+<p>The data this project uses is taken from the Statewide Database, a redistricting database run by the University of California Berkeley Law School. The voting data is collected from the County Registrar of Voters or County Clerks in each of the 58 counties, and the population data is collected from the Census. The units of geography, in order of size, are Census block, SV precincts, SR precincts, districts, and counties. SV precincts are created by each county and change from year to year, while SR precincts are aggregations of SV precincts created by the database staff designed to stay stable from year to year.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 20%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">File Name</th>
+<th style="text-align: center;">Source</th>
+<th style="text-align: center;">Unit of observation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">state_g24_sov_data_by_g24_srprec.csv</td>
+<td style="text-align: center;">County Registrar of Voters/County Clerks ultimately</td>
+<td style="text-align: center;">SR precinct</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">g24-results-by-district.xlsx</td>
+<td style="text-align: center;">Unknown</td>
+<td style="text-align: center;">A cross of county and congressional district</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">g24-candidates-by-district.csv</td>
+<td style="text-align: center;">Statewide Database</td>
+<td style="text-align: center;">A candidate, district, and district-type combination</td>
+</tr>
+</tbody>
+</table>
 </div>
 <bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
     <template>Expand</template>
@@ -156,24 +187,711 @@ project_files/ folder, the _extensions/ folder, and data/clean/.
 </div>
 </div>
 <div id="data-cleaning" class="dashboard-page tab-pane grid-skip html-fill-item html-fill-container" data-orientation="rows" aria-labelledby="tab-data-cleaning">
-<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-rows: minmax(3em, max-content) minmax(3em, 1fr); grid-auto-columns: minmax(0, 1fr);">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-rows: minmax(3em, 1fr) minmax(3em, max-content); grid-auto-columns: minmax(0, 1fr);">
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr) minmax(3em, 1fr) minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
 <div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
 <div class="card-body html-fill-item html-fill-container">
-<p>[Your answer here.]</p>
+<p>The first problem I ran into is that the classes of many of the columns did not correspond to their actual meanings. For example, ADDIST had a numeric class when it should have been an unordered factor, as it is a categorical variable for the Assembly district, while CNGDEM01 had a character class when it should have been a numeric.</p>
+<p>Evidence for the problem:</p>
 </div>
 <bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
     <template>Expand</template>
     <span class="bslib-full-screen-enter badge rounded-pill">
         <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
     </span>
-</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
-<div class="card cell html-fill-item html-fill-container bslib-card" data-title="Example: delete this" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
-<div class="card-header"><div class="card-title"><span style="display: inline">
-Example: delete this
-</span></div></div>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div><div class="card cell html-fill-item html-fill-container bslib-card" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
 <div class="card-body html-fill-item html-fill-container">
 <div class="cell-output-display html-fill-item html-fill-container">
-<img src="project_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid quarto-dashboard-img-contain">
+<div id="teuahxcbaq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;" class="html-fill-item html-fill-container">
+<style>#teuahxcbaq table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#teuahxcbaq thead, #teuahxcbaq tbody, #teuahxcbaq tfoot, #teuahxcbaq tr, #teuahxcbaq td, #teuahxcbaq th {
+  border-style: none;
+}
+
+#teuahxcbaq p {
+  margin: 0;
+  padding: 0;
+}
+
+#teuahxcbaq .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#teuahxcbaq .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#teuahxcbaq .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#teuahxcbaq .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#teuahxcbaq .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#teuahxcbaq .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#teuahxcbaq .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#teuahxcbaq .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#teuahxcbaq .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#teuahxcbaq .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#teuahxcbaq .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#teuahxcbaq .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#teuahxcbaq .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#teuahxcbaq .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#teuahxcbaq .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#teuahxcbaq .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#teuahxcbaq .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#teuahxcbaq .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#teuahxcbaq .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#teuahxcbaq .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#teuahxcbaq .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#teuahxcbaq .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#teuahxcbaq .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#teuahxcbaq .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#teuahxcbaq .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#teuahxcbaq .gt_left {
+  text-align: left;
+}
+
+#teuahxcbaq .gt_center {
+  text-align: center;
+}
+
+#teuahxcbaq .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#teuahxcbaq .gt_font_normal {
+  font-weight: normal;
+}
+
+#teuahxcbaq .gt_font_bold {
+  font-weight: bold;
+}
+
+#teuahxcbaq .gt_font_italic {
+  font-style: italic;
+}
+
+#teuahxcbaq .gt_super {
+  font-size: 65%;
+}
+
+#teuahxcbaq .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#teuahxcbaq .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#teuahxcbaq .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#teuahxcbaq .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#teuahxcbaq .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#teuahxcbaq .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#teuahxcbaq .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#teuahxcbaq .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#teuahxcbaq div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="column_classes" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">column_classes</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">numeric</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="column_classes">character</td>
+</tr>
+</tbody>
+</table>
+
+</div>
 </div>
 </div>
 <bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
@@ -181,7 +899,32 @@ Example: delete this
     <span class="bslib-full-screen-enter badge rounded-pill">
         <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
     </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div><div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>I fixed this problem by converting all of the columns that corresponded to categories into unordered factors. The COUNTY, FIPS, SRPREC, ELECTION, SRPREC_KEY, and GEO_TYPE columns were converted from character vectors to unordered factors, while the ADDIST, CDDIST, SDDIST, and BEDIST columns were converted from numeric vectors to unordered factors.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
 </bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
+<div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 1fr);
+grid-auto-rows: minmax(0, 1fr);">
+<div class="card html-fill-item html-fill-container bslib-card" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card-body html-fill-item html-fill-container">
+<p>The next problem I needed to fix was that the missing values for the CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, and CNGREP02 columns were disguised as “***”. In this context, “***” represents a district where contest-specific vote counts were masked for privacy in districts with less than 10 total votes. Since these values are unknown, they have to be treated as NA.</p>
+<p>Evidence for the problem:</p>
+<p>I fixed this problem by converting all the “***” values into missing values. <code>{r}num_rows_affected</code> were affected.</p>
+</div>
+<bslib-tooltip placement="auto" bsoptions="[]" data-require-bs-version="5" data-require-bs-caller="tooltip()">
+    <template>Expand</template>
+    <span class="bslib-full-screen-enter badge rounded-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" style="height:1em;width:1em;" aria-hidden="true" role="img"><path d="M20 5C20 4.4 19.6 4 19 4H13C12.4 4 12 3.6 12 3C12 2.4 12.4 2 13 2H21C21.6 2 22 2.4 22 3V11C22 11.6 21.6 12 21 12C20.4 12 20 11.6 20 11V5ZM4 19C4 19.6 4.4 20 5 20H11C11.6 20 12 20.4 12 21C12 21.6 11.6 22 11 22H3C2.4 22 2 21.6 2 21V13C2 12.4 2.4 12 3 12C3.6 12 4 12.4 4 13V19Z"></path></svg>
+    </span>
+</bslib-tooltip><script data-bslib-card-init="">bslib.Card.initializeAllCards();</script></div>
+</div>
 </div>
 </div>
 <div id="exploratory-analysis" class="dashboard-page tab-pane grid-skip html-fill-item html-fill-container" data-orientation="rows" aria-labelledby="tab-exploratory-analysis">
@@ -634,7 +1377,7 @@ Example: delete this
   </script>
 </div> <!-- /container fluid -->
 <script type="application/json" class="page-code-data">{"blocks":[{"html":"<div class=\"sourceCode\" id=\"page-code-1-1-cb1\"><pre\nclass=\"sourceCode r\"><code class=\"sourceCode r\"><span id=\"page-code-1-1-cb1-1\"><a href=\"#page-code-1-1-cb1-1\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><span class=\"co\"># Your code here.<\/span><\/span><\/code><\/pre><\/div>","label":"part-6"}],"page":"Results"}</script>
-<script type="application/json" class="page-code-data">{"blocks":[{"html":"<div class=\"sourceCode\" id=\"page-code-2-1-cb1\"><pre\nclass=\"sourceCode r\"><code class=\"sourceCode r\"><span id=\"page-code-2-1-cb1-1\"><a href=\"#page-code-2-1-cb1-1\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><span class=\"co\"># Your code here.<\/span><\/span>\n<span id=\"page-code-2-1-cb1-2\"><a href=\"#page-code-2-1-cb1-2\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-3\"><a href=\"#page-code-2-1-cb1-3\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><span class=\"co\"># Example (delete): save the plot as an object; the Data Cleaning page prints it.<\/span><\/span>\n<span id=\"page-code-2-1-cb1-4\"><a href=\"#page-code-2-1-cb1-4\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>example_plot <span class=\"ot\">&lt;-<\/span> <span class=\"fu\">ggplot<\/span>(mpg, <span class=\"fu\">aes<\/span>(<span class=\"at\">x =<\/span> displ, <span class=\"at\">y =<\/span> hwy)) <span class=\"sc\">+<\/span><\/span>\n<span id=\"page-code-2-1-cb1-5\"><a href=\"#page-code-2-1-cb1-5\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>  <span class=\"fu\">geom_point<\/span>()<\/span><\/code><\/pre><\/div>","label":"part-2"}],"page":"Data Cleaning"}</script>
+<script type="application/json" class="page-code-data">{"blocks":[{"html":"<div class=\"sourceCode\" id=\"page-code-2-1-cb1\"><pre\nclass=\"sourceCode r\"><code class=\"sourceCode r\"><span id=\"page-code-2-1-cb1-1\"><a href=\"#page-code-2-1-cb1-1\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>srprec_data_2024_raw <span class=\"ot\">&lt;-<\/span> <span class=\"fu\">read_csv<\/span>(<span class=\"st\">&quot;data/state_g24_sov_data_by_g24_srprec.csv&quot;<\/span>)<\/span>\n<span id=\"page-code-2-1-cb1-2\"><a href=\"#page-code-2-1-cb1-2\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-3\"><a href=\"#page-code-2-1-cb1-3\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-4\"><a href=\"#page-code-2-1-cb1-4\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-5\"><a href=\"#page-code-2-1-cb1-5\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>srprec_data_2024_step_1 <span class=\"ot\">&lt;-<\/span> srprec_data_2024_raw <span class=\"sc\">|&gt;<\/span> <span class=\"fu\">select<\/span>(COUNTY, FIPS, SRPREC, ELECTION, SRPREC_KEY, GEO_TYPE, ADDIST, CDDIST, SDDIST, BEDIST, TOTREG, TOTVOTE, CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, CNGREP02)<\/span>\n<span id=\"page-code-2-1-cb1-6\"><a href=\"#page-code-2-1-cb1-6\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-7\"><a href=\"#page-code-2-1-cb1-7\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-8\"><a href=\"#page-code-2-1-cb1-8\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>srprec_data_2024_step_2 <span class=\"ot\">&lt;-<\/span> srprec_data_2024_step_1 <span class=\"sc\">|&gt;<\/span> <span class=\"fu\">mutate<\/span>(<\/span>\n<span id=\"page-code-2-1-cb1-9\"><a href=\"#page-code-2-1-cb1-9\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"at\">COUNTY =<\/span> <span class=\"fu\">as.factor<\/span>(COUNTY), <span class=\"at\">FIPS =<\/span> <span class=\"fu\">as.factor<\/span>(FIPS), <span class=\"at\">SRPREC =<\/span> <span class=\"fu\">as.factor<\/span>(SRPREC), <span class=\"at\">ELECTION =<\/span> <span class=\"fu\">as.factor<\/span>(ELECTION), <\/span>\n<span id=\"page-code-2-1-cb1-10\"><a href=\"#page-code-2-1-cb1-10\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"at\">SRPREC_KEY =<\/span> <span class=\"fu\">as.factor<\/span>(SRPREC_KEY), <span class=\"at\">GEO_TYPE =<\/span> <span class=\"fu\">as.factor<\/span>(GEO_TYPE), <span class=\"at\">ADDIST =<\/span> <span class=\"fu\">as.factor<\/span>(ADDIST), <span class=\"at\">CDDIST =<\/span> <span class=\"fu\">as.factor<\/span>(CDDIST), <span class=\"at\">SDDIST =<\/span> <span class=\"fu\">as.factor<\/span>(SDDIST), <span class=\"at\">BEDIST =<\/span> <span class=\"fu\">as.factor<\/span>(BEDIST)<\/span>\n<span id=\"page-code-2-1-cb1-11\"><a href=\"#page-code-2-1-cb1-11\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>) <span class=\"co\"># change types to unordered factors for all columns with categorical variables<\/span><\/span>\n<span id=\"page-code-2-1-cb1-12\"><a href=\"#page-code-2-1-cb1-12\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-13\"><a href=\"#page-code-2-1-cb1-13\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>evidence_table <span class=\"ot\">&lt;-<\/span> srprec_data_2024_step_2 <span class=\"sc\">|&gt;<\/span> <span class=\"fu\">filter<\/span>(<\/span>\n<span id=\"page-code-2-1-cb1-14\"><a href=\"#page-code-2-1-cb1-14\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"fu\">when_any<\/span>(CNGDEM01 <span class=\"sc\">==<\/span> <span class=\"st\">&quot;***&quot;<\/span>, CNGDEM02 <span class=\"sc\">==<\/span> <span class=\"st\">&quot;***&quot;<\/span>, CNGIND01 <span class=\"sc\">==<\/span> <span class=\"st\">&quot;***&quot;<\/span>, CNGREP01 <span class=\"sc\">==<\/span> <span class=\"st\">&quot;***&quot;<\/span>,  CNGREP02 <span class=\"sc\">==<\/span> <span class=\"st\">&quot;***&quot;<\/span>)<\/span>\n<span id=\"page-code-2-1-cb1-15\"><a href=\"#page-code-2-1-cb1-15\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>) <span class=\"sc\">|&gt;<\/span> <span class=\"fu\">gt<\/span>() <span class=\"co\"># table showing the problem of the disguised missing values<\/span><\/span>\n<span id=\"page-code-2-1-cb1-16\"><a href=\"#page-code-2-1-cb1-16\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-17\"><a href=\"#page-code-2-1-cb1-17\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>masked_values_to_NA_converter <span class=\"ot\">&lt;-<\/span> <span class=\"cf\">function<\/span>(column) {<\/span>\n<span id=\"page-code-2-1-cb1-18\"><a href=\"#page-code-2-1-cb1-18\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    removed_asterixs <span class=\"ot\">&lt;-<\/span> <span class=\"fu\">str_replace<\/span>(column, <span class=\"at\">pattern =<\/span> <span class=\"fu\">fixed<\/span>(<span class=\"st\">&quot;***&quot;<\/span>), <span class=\"at\">replacement =<\/span> <span class=\"cn\">NA_character_<\/span>) <span class=\"co\"># replaces &quot;***&quot; with an NA value<\/span><\/span>\n<span id=\"page-code-2-1-cb1-19\"><a href=\"#page-code-2-1-cb1-19\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    cleaned_col <span class=\"ot\">&lt;-<\/span> <span class=\"fu\">as.integer<\/span>(removed_asterixs) <span class=\"co\"># converts to a numeric type from a character type<\/span><\/span>\n<span id=\"page-code-2-1-cb1-20\"><a href=\"#page-code-2-1-cb1-20\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"fu\">stopifnot<\/span>(<span class=\"fu\">sum<\/span>(<span class=\"fu\">is.na<\/span>(cleaned_col)) <span class=\"sc\">==<\/span> <span class=\"fu\">sum<\/span>(column <span class=\"sc\">==<\/span> <span class=\"st\">&quot;***&quot;<\/span>)) <span class=\"co\"># checks if &quot;***&quot; are the only disguised missing values<\/span><\/span>\n<span id=\"page-code-2-1-cb1-21\"><a href=\"#page-code-2-1-cb1-21\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"fu\">return<\/span>(cleaned_col)<\/span>\n<span id=\"page-code-2-1-cb1-22\"><a href=\"#page-code-2-1-cb1-22\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>} <\/span>\n<span id=\"page-code-2-1-cb1-23\"><a href=\"#page-code-2-1-cb1-23\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-24\"><a href=\"#page-code-2-1-cb1-24\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>NA_coerced_srprec_2024 <span class=\"ot\">&lt;-<\/span> srprec_data_2024_step_2 <span class=\"sc\">|&gt;<\/span>  <span class=\"fu\">mutate<\/span>(<\/span>\n<span id=\"page-code-2-1-cb1-25\"><a href=\"#page-code-2-1-cb1-25\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"at\">CNGDEM01 =<\/span> <span class=\"fu\">masked_values_to_NA_converter<\/span>(CNGDEM01),<\/span>\n<span id=\"page-code-2-1-cb1-26\"><a href=\"#page-code-2-1-cb1-26\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"at\">CNGDEM02 =<\/span> <span class=\"fu\">masked_values_to_NA_converter<\/span>(CNGDEM02),<\/span>\n<span id=\"page-code-2-1-cb1-27\"><a href=\"#page-code-2-1-cb1-27\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"at\">CNGIND01 =<\/span> <span class=\"fu\">masked_values_to_NA_converter<\/span>(CNGIND01),<\/span>\n<span id=\"page-code-2-1-cb1-28\"><a href=\"#page-code-2-1-cb1-28\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"at\">CNGREP01 =<\/span> <span class=\"fu\">masked_values_to_NA_converter<\/span>(CNGREP01),<\/span>\n<span id=\"page-code-2-1-cb1-29\"><a href=\"#page-code-2-1-cb1-29\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"at\">CNGREP02 =<\/span> <span class=\"fu\">masked_values_to_NA_converter<\/span>(CNGREP02)<\/span>\n<span id=\"page-code-2-1-cb1-30\"><a href=\"#page-code-2-1-cb1-30\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>)<\/span>\n<span id=\"page-code-2-1-cb1-31\"><a href=\"#page-code-2-1-cb1-31\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-32\"><a href=\"#page-code-2-1-cb1-32\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>num_rows_affected <span class=\"ot\">&lt;-<\/span> NA_coerced_srprec_2024 <span class=\"sc\">|&gt;<\/span> <span class=\"fu\">filter<\/span>(<\/span>\n<span id=\"page-code-2-1-cb1-33\"><a href=\"#page-code-2-1-cb1-33\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>    <span class=\"fu\">when_any<\/span>(<span class=\"fu\">is.na<\/span>(CNGDEM01), <span class=\"fu\">is.na<\/span>(CNGDEM02), <span class=\"fu\">is.na<\/span>(CNGIND01), <span class=\"fu\">is.na<\/span>(CNGREP01), <span class=\"fu\">is.na<\/span>(CNGREP02))<\/span>\n<span id=\"page-code-2-1-cb1-34\"><a href=\"#page-code-2-1-cb1-34\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>) <span class=\"sc\">|&gt;<\/span> <span class=\"fu\">count<\/span>()<\/span>\n<span id=\"page-code-2-1-cb1-35\"><a href=\"#page-code-2-1-cb1-35\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><\/span>\n<span id=\"page-code-2-1-cb1-36\"><a href=\"#page-code-2-1-cb1-36\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>renamed_srprec <span class=\"ot\">&lt;-<\/span> NA_coerced_srprec_2024 <span class=\"sc\">|&gt;<\/span> <span class=\"fu\">rename<\/span>(<span class=\"at\">County =<\/span> COUNTY, <span class=\"at\">fips_code =<\/span> FIPS, <span class=\"at\">sr_precinct =<\/span> SRPREC, <span class=\"at\">election_type =<\/span> ELECTION, <span class=\"at\">srcprec_key =<\/span> SRPREC_KEY,  <span class=\"at\">geography_type =<\/span> GEO_TYPE,  <span class=\"at\">assembly_district =<\/span> ADDIST, <span class=\"at\">congressional_district =<\/span> CDDIST , <span class=\"at\">senate_district =<\/span> SDDIST,  <span class=\"at\">equalization_board_district =<\/span> BEDIST, <span class=\"at\">total_registrations =<\/span> TOTREG, <span class=\"at\">total_votes =<\/span> TOTVOTE, <span class=\"at\">congress_rep_D_1_votes =<\/span> CNGDEM01, <\/span>\n<span id=\"page-code-2-1-cb1-37\"><a href=\"#page-code-2-1-cb1-37\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><span class=\"at\">congress_rep_D_2_votes =<\/span> CNGDEM02, <span class=\"at\">congress_rep_independent_votes =<\/span> CNGIND01, <span class=\"at\">congress_rep_R_1_votes =<\/span> CNGREP01, <span class=\"at\">congress_rep_R_2_votes =<\/span> CNGREP02<\/span>\n<span id=\"page-code-2-1-cb1-38\"><a href=\"#page-code-2-1-cb1-38\" aria-hidden=\"true\" tabindex=\"-1\"><\/a>) <span class=\"co\"># make names more readable to viewers; did at end to prevent excessively long code in earlier steps<\/span><\/span><\/code><\/pre><\/div>","label":"part-2"}],"page":"Data Cleaning"}</script>
 <script type="application/json" class="page-code-data">{"blocks":[{"html":"<div class=\"sourceCode\" id=\"page-code-3-1-cb1\"><pre\nclass=\"sourceCode r\"><code class=\"sourceCode r\"><span id=\"page-code-3-1-cb1-1\"><a href=\"#page-code-3-1-cb1-1\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><span class=\"co\"># Your code here.<\/span><\/span><\/code><\/pre><\/div>","label":"part-3"}],"page":"Exploratory Analysis"}</script>
 <script type="application/json" class="page-code-data">{"blocks":[{"html":"<div class=\"sourceCode\" id=\"page-code-4-1-cb1\"><pre\nclass=\"sourceCode r\"><code class=\"sourceCode r\"><span id=\"page-code-4-1-cb1-1\"><a href=\"#page-code-4-1-cb1-1\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><span class=\"co\"># Your code here.<\/span><\/span><\/code><\/pre><\/div>","label":"part-4"}],"page":"Partisan Advantage"}</script>
 <script type="application/json" class="page-code-data">{"blocks":[{"html":"<div class=\"sourceCode\" id=\"page-code-5-1-cb1\"><pre\nclass=\"sourceCode r\"><code class=\"sourceCode r\"><span id=\"page-code-5-1-cb1-1\"><a href=\"#page-code-5-1-cb1-1\" aria-hidden=\"true\" tabindex=\"-1\"><\/a><span class=\"co\"># Your code here.<\/span><\/span><\/code><\/pre><\/div>","label":"part-5"}],"page":"Re-running the 2024 Election"}</script>
