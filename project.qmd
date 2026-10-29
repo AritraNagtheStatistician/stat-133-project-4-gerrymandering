@@ -61,12 +61,14 @@ library(sf)
 #| include: false
 svprec_data_2024 <- read_csv("data/state_g24_sov_data_by_g24_srprec.csv")
 
+evidence_table <- svprec_data_2024 |> filter(
+    when_any(CNGDEM01 == "***", CNGDEM02 == "***", CNGIND01 == "***", CNGREP01 == "***",  CNGREP02 == "***")
+) |> gt()
 svprec_data_2024 <- svprec_data_2024 |> select(COUNTY, FIPS, SRPREC, ELECTION, SRPREC_KEY, GEO_TYPE, ADDIST, CDDIST, SDDIST, BEDIST, TOTREG, TOTVOTE, CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, CNGREP02)
 masked_values_to_NA_converter <- function(column) {
     removed_asterixs <- str_replace(column, pattern = fixed("***"), replacement = NA_character_)
-    removed_asterixs[removed_asterixs == ""] <- NA_character_
     cleaned_col <- as.numeric(removed_asterixs)
-    stopifnot(any(is.na(cleaned_col) & !is.na(removed_asterixs)))
+    stopifnot(sum(is.na(cleaned_col)) != sum(is.na(column[column == "***"])))
     return(cleaned_col)
 }
 
@@ -77,6 +79,10 @@ NA_coerced_svprec_2024 <- svprec_data_2024 |>  mutate(
     CNGREP01 = masked_values_to_NA_converter(CNGREP01),
     CNGREP02 = masked_values_to_NA_converter(CNGREP02)
 )
+
+num_rows_affected <- NA_coerced_svprec_2024 |> filter(
+    when_any(is.na(CNGDEM01), is.na(CNGDEM02), is.na(CNGIND01), is.na(CNGREP01), is.na(CNGREP02))
+) |> count()
 ```
 
 ```{r}
