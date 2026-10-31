@@ -108,7 +108,22 @@ n_cols_in_cleaned_dataset <- ncol(cleaned_srprec_data_2024)
 ```{r}
 #| label: part-3
 #| include: false
-# Your code here.
+library(readxl)
+cleaned_srprec_data_2024 |> group_by(congressional_district) |> 
+    summarize(sum(total_votes), 
+    sum(congress_rep_D_1_votes, na.rm = TRUE), 
+    sum(congress_rep_D_2_votes, na.rm = TRUE), 
+    sum(congress_rep_independent_votes, na.rm = TRUE), 
+    sum(congress_rep_R_1_votes, na.rm = TRUE),
+    sum(congress_rep_R_2_votes, na.rm = TRUE)
+    )
+district_results_raw <- read_xlsx("data/g24-results-by-district.xlsx") 
+district_results_step1 <- data.frame("a" = rep(0, 544), "b" = rep(0,544), "c" = rep(0, 544))
+district_results_step1[1,] <- names(district_results_raw)
+district_results_step1[2:544,] <- district_results_raw
+district_results_step1 <- district_results_step1 |>
+    filter(!is.na(a), !is.na(b), !is.na(c))
+
 ```
 
 ```{r}
@@ -149,7 +164,7 @@ The data this project uses is taken from the Statewide Database, a redistricting
 |g24-results-by-district.xlsx|Unknown|A cross of county and congressional district|
 |g24-candidates-by-district.csv|Statewide Database|A candidate, district, and district-type combination|
 
-# Data Cleaning
+# Data Cleaning {scrolling="true"}
 
 ## Row
 
@@ -164,7 +179,6 @@ data.frame(`Column names` = names(raw_list), Classes = remove_names_from_raw_lis
     options = list(pageLength = 3)
 )
 ```
-I partially fixed this problem by converting all of the columns that corresponded to categories into unordered factors. The COUNTY, FIPS, SRPREC, ELECTION, SRPREC_KEY, and GEO_TYPE columns were converted from character vectors to unordered factors, while the ADDIST, CDDIST, SDDIST, and BEDIST columns were converted from numeric vectors to unordered factors. ```nrow(srprec_data_step_2)``` rows were affected. This did not fully fix the problem for reasons I will detail in the next step. 
 
 ## Row
 
