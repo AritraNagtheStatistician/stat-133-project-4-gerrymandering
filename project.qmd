@@ -55,6 +55,7 @@ library(tidyverse)
 library(gt)
 library(sf)
 library(DT)
+library(data.table)
 ```
 
 ```{r}
@@ -109,14 +110,14 @@ n_cols_in_cleaned_dataset <- ncol(cleaned_srprec_data_2024)
 #| label: part-3
 #| include: false
 library(readxl)
-srprec_data_vote_totals <- cleaned_srprec_data_2024 |> group_by(congressional_district) |> 
-    summarize("total_votes" = sum(total_votes), 
+srprec_data_vote_totals <- cleaned_srprec_data_2024 |> group_by(congressional_district) |> summarize("total_votes" = sum(total_votes), 
     "Dem_1_votes" = sum(congress_rep_D_1_votes, na.rm = TRUE), 
     "Dem_2_votes" = sum(congress_rep_D_2_votes, na.rm = TRUE), 
     "Ind_votes" = sum(congress_rep_independent_votes, na.rm = TRUE), 
     "Rep_1_votes" = sum(congress_rep_R_1_votes, na.rm = TRUE),
     "Rep_2_votes" = sum(congress_rep_R_2_votes, na.rm = TRUE)
-    )
+    ) |>
+        filter(congressional_district != 0)
 district_results_raw <- read_xlsx("data/g24-results-by-district.xlsx") 
 district_results_step1 <- data.frame("a" = rep(0, 544), "b" = rep(0,544), "c" = rep(0, 544))
 district_results_step1[1,] <- names(district_results_raw)
@@ -161,12 +162,10 @@ visualization1 <- cleaned_srprec_data_2024 |>
     theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust =  0.5)) 
 
 visualization2 <- srprec_data_vote_totals |>
-    filter(congressional_district != 0) |>
     filter(Dem_2_votes != 0 | Rep_2_votes != 0) |>
     nrow()
 
 visualization3 <- srprec_data_vote_totals |>
-     filter(congressional_district != 0) |>
      filter(Dem_2_votes == 0, Rep_2_votes == 0) |>
      mutate(vote_margin_D_over_R = (((Dem_1_votes/total_votes)*100)-((Rep_1_votes/total_votes)*100))) |>
      ggplot() +
@@ -177,18 +176,44 @@ visualization3 <- srprec_data_vote_totals |>
     labs(title = "Vote margin in Congressional Rep Election across Districts", x = "District", y = "Vote Margin in %") +
     theme_bw() +
     theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust =  0.5)) 
-
-
-     
-
-    
-
 ```
 
 ```{r}
 #| label: part-4
 #| include: false
-# Your code here.
+vote_totals_with_winning_party <- srprec_data_vote_totals |>
+    mutate(party_that_won = as.factor(case_when((Dem_1_votes + Dem_2_votes > Rep_1_votes + Rep_2_votes) & (Dem_1_votes + Dem_2_votes > Ind_votes) ~ "D", (Dem_1_votes + Dem_2_votes < Rep_1_votes + Rep_2_votes) & (Rep_1_votes + Rep_2_votes > Ind_votes) ~ "R", 
+    (Ind_votes > Rep_1_votes + Rep_2_votes) & (Ind_votes > Dem_1_votes + Dem_2_votes) ~ "Ind", .default = NA) )) 
+districts_won_dataframe <- vote_totals_with_winning_party |> 
+    group_by(party_that_won) |>
+    summarize("districts_won" = n())
+districts_won_D <- districts_won_dataframe[[1, "districts_won"]]
+districts_won_R <- districts_won_dataframe[[2, "districts_won"]]
+wasted_votes <- function(voteA, voteB) {
+  wasted_vote_col <- case_when(voteA/(voteA+voteB) <= 0.5 ~ voteA, voteA/(voteA+voteB) > 0.5 ~ voteA-ceiling(0.5*(voteA+voteB)))
+  return(wasted_vote_col)
+}
+vote_totals_with_mm_score_and_wasted_votes <- vote_totals_with_winning_party |>
+    mutate(vote_share_D = (Dem_1_votes+Dem_2_votes)/total_votes, vote_share_R = (Rep_1_votes+Rep_2_votes)/total_votes) |>
+    mutate(wasted_votes_dem = wasted_votes(Dem_1_votes+Dem_2_votes, Rep_1_votes+Rep_2_votes), wasted_votes_rep = wasted_votes(Rep_1_votes+Rep_2_votes, Dem_1_votes+Dem_2_votes))
+mean_median_score <- mean(vote_totals_with_mm_score_and_wasted_votes$vote_share_D) - median(vote_totals_with_mm_score_and_wasted_votes$vote_share_D)
+efficiency_gap <- (sum(vote_totals_with_mm_score_and_wasted_votes$wasted_votes_dem) - sum(vote_totals_with_mm_score_and_wasted_votes$wasted_votes_rep))/sum(vote_totals_with_mm_score_and_wasted_votes$total_votes)
+viz_vote_share_dist <- vote_totals_with_mm_score_and_wasted_votes |>
+    ggplot() +
+    aes(x = vote_share_D) +
+    geom_histogram(fill = "blue") +
+    labs(title = "Distribution of Democrat Vote Share across Districts", x = "Vote Share for Democrats", y = "Frequency of vote share") +
+    theme_bw()
+wasted_votes_intermediate_step <- vote_totals_with_mm_score_and_wasted_votes |>
+    summarize("wasted_votes_total_D" = sum(wasted_votes_dem), "wasted_votes_total_R" = sum(wasted_votes_rep))
+wasted_votes_dataframe <- data.frame("party" = c("D", "R"), "wasted_votes" = as.numeric(slice(wasted_votes_intermediate_step, 1)))
+viz_wasted_votes <- wasted_votes_dataframe |>
+    ggplot() +
+    aes(x = party, y = wasted_votes/10^3, fill = party) +
+    geom_col() +
+    scale_fill_manual(values = c("blue", "red")) +
+    labs(title = "Wasted Votes by Party", x = "Party", y = "Number of Wasted votes in Thousands") +
+    theme_bw()
 ```
 
 ```{r}
