@@ -109,7 +109,7 @@ n_cols_in_cleaned_dataset <- ncol(cleaned_srprec_data_2024)
 #| label: part-3
 #| include: false
 library(readxl)
-cleaned_srprec_data_2024 |> group_by(congressional_district) |> 
+srprec_data_vote_totals <- cleaned_srprec_data_2024 |> group_by(congressional_district) |> 
     summarize("total_votes" = sum(total_votes), 
     "Dem_1_votes" = sum(congress_rep_D_1_votes, na.rm = TRUE), 
     "Dem_2_votes" = sum(congress_rep_D_2_votes, na.rm = TRUE), 
@@ -148,8 +148,40 @@ district_results_cleaned <- district_results_step1 |>
     mutate(total_votes = Dem_1_votes + Dem_2_votes + Ind_votes + Rep_1_votes + Rep_2_votes) |>
     select(total_votes, Dem_1_votes, Dem_2_votes, Ind_votes, Rep_1_votes, Rep_2_votes)
 
+visualization1 <- cleaned_srprec_data_2024 |> 
+    filter(sr_precinct != 99999) |>
+    group_by(congressional_district) |>
+    summarize("voter_turnout" = (sum(total_votes)/sum(total_registrations))*100) |>
+    arrange(desc(voter_turnout)) |>
+    ggplot() +
+    aes(x = fct_reorder(congressional_district, voter_turnout, .desc = TRUE), y = voter_turnout) +
+    geom_col(fill = "blue") +
+    labs(title = "Voter Turnout by Congressional District", x = "Congressional District", y = "Voter Turnout (%)") +
+    theme_bw() +
+    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust =  0.5)) 
+
+visualization2 <- srprec_data_vote_totals |>
+    filter(congressional_district != 0) |>
+    filter(Dem_2_votes != 0 | Rep_2_votes != 0) |>
+    nrow()
+
+visualization3 <- srprec_data_vote_totals |>
+     filter(congressional_district != 0) |>
+     filter(Dem_2_votes == 0, Rep_2_votes == 0) |>
+     mutate(vote_margin_D_over_R = (((Dem_1_votes/total_votes)*100)-((Rep_1_votes/total_votes)*100))) |>
+     ggplot() +
+     aes(x = fct_reorder(congressional_district, vote_margin_D_over_R, .desc = TRUE),
+     y = vote_margin_D_over_R, fill = vote_margin_D_over_R) +
+    geom_col() +
+    scale_fill_gradient2(low = "red", mid = "purple", high = "blue") +
+    labs(title = "Vote margin in Congressional Rep Election across Districts", x = "District", y = "Vote Margin in %") +
+    theme_bw() +
+    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust =  0.5)) 
 
 
+     
+
+    
 
 ```
 
@@ -269,8 +301,69 @@ list(
 # Exploratory Analysis
 
 ## Row
-```{r}```
-datatable()
+
+The results for the vote totals from the srprec data and the district results data differed because the vote totals from the srprec data excluded both the anonymized districts for the party votes and the results for districts with 1-9 people were lumped into a 99999 precinct with congressional district 0 to anonymize the data for these small districts. 
+
+## Row
+
+### Column
+::: {.card}
+Total vote counts from srprec data:
+```{r}
+srprec_data_vote_totals |> datatable(options = list(pageLength = 5))
+```
+:::
+
+### Column
+::: {.card}
+Total vote counts from district results data:
+```{r}
+district_results_cleaned |> datatable(options = list(pageLength = 5))
+```
+:::
+
+## Row
+
+### Column
+
+::: {.card}
+Q1: What is the range in voter turnout across congressional districts?
+```{r}
+visualization1
+```
+
+Answer: The voter turnout varies from about 55% to 80%. This is historically high for a midterm election. 
+:::
+
+ 
+
+### Column
+
+Q2: How many congressional districts had 2 people from the same party run?
+```{r}
+#| component: valuebox
+#| title: Number of congressional districts with candidates from the same party
+list(
+    icon = "hash",
+    color = "primary",
+    value = visualization2
+)
+```
+
+This value is surprising because many CA districts skewed blue strongly, as will be shown in the next graph. 
+
+
+### Column
+
+::: {.card}
+Q3: How did partisan advantage vary across districts?
+```{r}
+visualization3
+```
+
+Answer: Most districts ranged from solidly blue to leaning blue, although there were a few districts that were strongly red such as district 1. This might reflect their location in more rural areas like the Central Valley. 
+:::
+
 
 
 {{< page-code part-3 >}}
