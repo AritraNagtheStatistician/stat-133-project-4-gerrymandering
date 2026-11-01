@@ -196,6 +196,9 @@ wasted_votes <- function(voteA, voteB) {
 vote_totals_with_mm_score_and_wasted_votes <- vote_totals_with_winning_party |>
     mutate(vote_share_D = (Dem_1_votes+Dem_2_votes)/total_votes, vote_share_R = (Rep_1_votes+Rep_2_votes)/total_votes) |>
     mutate(wasted_votes_dem = wasted_votes(Dem_1_votes+Dem_2_votes, Rep_1_votes+Rep_2_votes), wasted_votes_rep = wasted_votes(Rep_1_votes+Rep_2_votes, Dem_1_votes+Dem_2_votes))
+vote_share_table <- vote_totals_with_mm_score_and_wasted_votes |>
+    select(congressional_district, vote_share_D, vote_share_R) |>
+    rename("Congressional District" = "congressional_district", "Vote Share for Democrats" = "vote_share_D", "Vote Share for Republicans" = "vote_share_R")
 mean_median_score <- mean(vote_totals_with_mm_score_and_wasted_votes$vote_share_D) - median(vote_totals_with_mm_score_and_wasted_votes$vote_share_D)
 efficiency_gap <- (sum(vote_totals_with_mm_score_and_wasted_votes$wasted_votes_dem) - sum(vote_totals_with_mm_score_and_wasted_votes$wasted_votes_rep))/sum(vote_totals_with_mm_score_and_wasted_votes$total_votes)
 viz_vote_share_dist <- vote_totals_with_mm_score_and_wasted_votes |>
@@ -214,6 +217,7 @@ viz_wasted_votes <- wasted_votes_dataframe |>
     scale_fill_manual(values = c("blue", "red")) +
     labs(title = "Wasted Votes by Party", x = "Party", y = "Number of Wasted votes in Thousands") +
     theme_bw()
+
 ```
 
 ```{r}
@@ -395,9 +399,77 @@ Answer: Most districts ranged from solidly blue to leaning blue, although there 
 
 # Partisan Advantage
 
-[Your answer here.]
+## Row
+
+```{r}
+#| component: valuebox
+#| title: Number of districts won by Democrats
+list(
+    icon = "hash",
+    color = "primary",
+    value = districts_won_D
+)
+```
+
+```{r}
+#| component: valuebox
+#| title: Number of districts won by Republicans
+list(
+    icon = "hash",
+    color = "danger",
+    value = districts_won_R
+)
+```
+
+## Row
+
+:::{.card}
+
+The vote share for Democrats and Republicans in each district:
+```{r}
+vote_share_table |> gt()
+```
+
+:::
+
+## Row
+
+### Column
+```{r}
+#| component: valuebox
+#| title: Mean-median score
+list(
+    icon = "hash",
+    color = "warning",
+    value = round(mean_median_score, digits = 4)
+)
+```
+
+
+```{r}
+viz_vote_share_dist
+```
+
+### Column
+
+```{r}
+#| component: valuebox
+#| title: Efficiency gap
+list(
+    icon = "hash",
+    color = "warning",
+    value = round(efficiency_gap, digits = 4)
+)
+```
+
+
+```{r}
+viz_wasted_votes
+```
 
 {{< page-code part-4 >}}
+
+
 
 # Re-running the 2024 Election
 
