@@ -1,6 +1,6 @@
 ---
-title: Your Title Here
-author: Your Name Here
+title: Prop 50's Counterfactual Effect on the CA 2024 Election Results
+author: Aritra Nag
 format: dashboard
 ---
 
@@ -110,19 +110,46 @@ n_cols_in_cleaned_dataset <- ncol(cleaned_srprec_data_2024)
 #| include: false
 library(readxl)
 cleaned_srprec_data_2024 |> group_by(congressional_district) |> 
-    summarize(sum(total_votes), 
-    sum(congress_rep_D_1_votes, na.rm = TRUE), 
-    sum(congress_rep_D_2_votes, na.rm = TRUE), 
-    sum(congress_rep_independent_votes, na.rm = TRUE), 
-    sum(congress_rep_R_1_votes, na.rm = TRUE),
-    sum(congress_rep_R_2_votes, na.rm = TRUE)
+    summarize("total_votes" = sum(total_votes), 
+    "Dem_1_votes" = sum(congress_rep_D_1_votes, na.rm = TRUE), 
+    "Dem_2_votes" = sum(congress_rep_D_2_votes, na.rm = TRUE), 
+    "Ind_votes" = sum(congress_rep_independent_votes, na.rm = TRUE), 
+    "Rep_1_votes" = sum(congress_rep_R_1_votes, na.rm = TRUE),
+    "Rep_2_votes" = sum(congress_rep_R_2_votes, na.rm = TRUE)
     )
 district_results_raw <- read_xlsx("data/g24-results-by-district.xlsx") 
 district_results_step1 <- data.frame("a" = rep(0, 544), "b" = rep(0,544), "c" = rep(0, 544))
 district_results_step1[1,] <- names(district_results_raw)
 district_results_step1[2:544,] <- district_results_raw
 district_results_step1 <- district_results_step1 |>
-    filter(!is.na(a), !is.na(b), !is.na(c))
+    filter(a == "District Totals" | (b %in% c("DEM", "REP", "NPP") & c %in% c("DEM", "REP", "NPP"))) 
+district_vect <- c()
+for (i in 1:52) {
+    district_vect <- c(district_vect, i, i)
+}
+district_results_cleaned <- district_results_step1 |> 
+    mutate(District = district_vect) |> 
+    slice(2*1:52) |> 
+    cbind(district_results_step1 |> rename("a1" = "a", "b1" = "b", "c1" = "c") |> slice(2*1:52-1)) |>
+    select(2,3,4,6,7) |>
+    pivot_wider(names_from = "b1", values_from = "b") |>
+    rename("DEM1" = "DEM", "REP1" = "REP") |>
+    pivot_wider(names_from = "c1", values_from = "c") |>
+    rename("DEM2" = "DEM", "REP2" = "REP") |>
+    mutate(REP1 = case_when(District == 20 ~ REP1, .default = REP2), REP2 = case_when(District == 20 ~ REP2, .default = "0")) |>
+    replace_na(replace = list(DEM1 = "0", REP1 = "0", DEM2 = "0", NPP = "0")) |>
+    mutate(congressional_district = as.factor(District),
+    Dem_1_votes = as.numeric(DEM1),
+    Dem_2_votes = as.numeric(DEM2),
+    Ind_votes = as.numeric(NPP),
+    Rep_1_votes = as.numeric(REP1),
+    Rep_2_votes = as.numeric(REP2)
+    ) |>
+    mutate(total_votes = Dem_1_votes + Dem_2_votes + Ind_votes + Rep_1_votes + Rep_2_votes) |>
+    select(total_votes, Dem_1_votes, Dem_2_votes, Ind_votes, Rep_1_votes, Rep_2_votes)
+
+
+
 
 ```
 
@@ -164,12 +191,13 @@ The data this project uses is taken from the Statewide Database, a redistricting
 |g24-results-by-district.xlsx|Unknown|A cross of county and congressional district|
 |g24-candidates-by-district.csv|Statewide Database|A candidate, district, and district-type combination|
 
-# Data Cleaning {scrolling="true"}
+# Data Cleaning 
 
 ## Row
+::: {.card}
+* 1st Problem: The classes of many columns did not correspond to their actual meanings. 
+* Example: ADDIST was a numerical class even though it was an identifier for an assembly district.
 
-First problem: The classes of many columns did not correspond to their actual meanings. 
-Example: ADDIST was a numerical class even though it was an identifier for an assembly district.
 Evidence for the problem: 
 ```{r}
 raw_list <- sapply(srprec_data_2024_step_1, class)
@@ -180,25 +208,39 @@ data.frame(`Column names` = names(raw_list), Classes = remove_names_from_raw_lis
 )
 ```
 
+* Partial solution: Converted categorical variables to unordered factors. The numerical values were handled in the next step.
+`{r} nrow(srprec_data_2024_step_2)` rows were affected.
+:::
+
 ## Row
 
-2nd problem: The missing values for the CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, and CNGREP02 columns were disguised as "\*\*\*". In this context, "\*\*\*" represents a district where contest-specific vote counts were masked for privacy in districts with less than 10 total votes. This caused these columns to be read in as character types. Since these values are unknown, they have to be treated as NA. 
+::: {.card}
+* 2nd problem: The missing values for the CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, and CNGREP02 columns were disguised as "\*\*\*" as a way to anonymize results for districts with small total vote counts.
 
 Evidence for the problem: 
 ```{r}
 srprec_data_2024_step_2 |> filter(
     when_any(CNGDEM01 == "***", CNGDEM02 == "***", CNGIND01 == "***", CNGREP01 == "***",  CNGREP02 == "***")
-) |> gt() # table showing the problem of the disguised missing values
+) |> head(n = 5L) |> gt() # table showing the problem of the disguised missing values
 ```
-I fixed this problem by converting all the "\*\*\*" values into missing values. ```{r}num_rows_affected``` were affected. 
+
+* Solution: Converted the "\*\*\*" values into missing values.
+* `{r} num_rows_affected` rows were affected. 
+::: 
 
 ## Row 
-3rd problems: The names were hard to understand for someone who was unfamiliar with the dataset due to being overly abbreviated. I put this step last to ensure that the names were not excessively lengthy when I was doing the previous 2 steps, which involved invoking many columns.
-Evidence for the problem:
+
+::: {.card}
+* 3rd problem: The names were hard to understand due to being overly abbreviated.
+
+*Evidence for the problem:
 ```{r}
 data.frame(names(srprec_data_2024_step_3)) |> rename(names = names.srprec_data_2024_step_3.) |> gt()
 ```
-No rows were affected on this step since it just affected the names. 
+
+* Solution: Used "rename" to rename the rows.
+* No rows were affected on this step since it just affected the names. 
+:::
 
 ### Column
 
@@ -206,7 +248,7 @@ No rows were affected on this step since it just affected the names.
 #| component: valuebox
 #| title: Number of rows in cleaned dataset
 list(
-    icon = "stopwatch",
+    icon = "hash",
     color = "primary",
     value = n_rows_in_cleaned_dataset
 )
@@ -216,7 +258,7 @@ list(
 #| component: valuebox
 #| title: Number of columns in cleaned dataset
 list(
-    icon = "stopwatch",
+    icon = "hash",
     color = "primary",
     value = n_cols_in_cleaned_dataset
 )
@@ -226,7 +268,10 @@ list(
 
 # Exploratory Analysis
 
-[Your answer here.]
+## Row
+```{r}```
+datatable()
+
 
 {{< page-code part-3 >}}
 
