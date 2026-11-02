@@ -196,9 +196,8 @@ wasted_votes <- function(voteA, voteB) {
 vote_totals_with_mm_score_and_wasted_votes <- vote_totals_with_winning_party |>
     mutate(vote_share_D = (Dem_1_votes+Dem_2_votes)/total_votes, vote_share_R = (Rep_1_votes+Rep_2_votes)/total_votes) |>
     mutate(wasted_votes_dem = wasted_votes(Dem_1_votes+Dem_2_votes, Rep_1_votes+Rep_2_votes), wasted_votes_rep = wasted_votes(Rep_1_votes+Rep_2_votes, Dem_1_votes+Dem_2_votes))
-vote_share_table <- vote_totals_with_mm_score_and_wasted_votes |>
-    select(congressional_district, vote_share_D, vote_share_R) |>
-    rename("Congressional District" = "congressional_district", "Vote Share for Democrats" = "vote_share_D", "Vote Share for Republicans" = "vote_share_R")
+democrat_vote_share <- (sum(vote_totals_with_mm_score_and_wasted_votes$Dem_1_votes)+sum(vote_totals_with_mm_score_and_wasted_votes$Dem_2_votes))/sum(vote_totals_with_mm_score_and_wasted_votes$total_votes)
+republican_vote_share <- (sum(vote_totals_with_mm_score_and_wasted_votes$Rep_1_votes)+sum(vote_totals_with_mm_score_and_wasted_votes$Rep_2_votes))/sum(vote_totals_with_mm_score_and_wasted_votes$total_votes)
 mean_median_score <- mean(vote_totals_with_mm_score_and_wasted_votes$vote_share_D) - median(vote_totals_with_mm_score_and_wasted_votes$vote_share_D)
 efficiency_gap <- (sum(vote_totals_with_mm_score_and_wasted_votes$wasted_votes_dem) - sum(vote_totals_with_mm_score_and_wasted_votes$wasted_votes_rep))/sum(vote_totals_with_mm_score_and_wasted_votes$total_votes)
 viz_vote_share_dist <- vote_totals_with_mm_score_and_wasted_votes |>
@@ -537,6 +536,8 @@ Answer: Most districts ranged from solidly blue to leaning blue, although there 
 
 ## Row
 
+### Column 
+
 ```{r}
 #| component: valuebox
 #| title: Number of districts won by Democrats
@@ -549,6 +550,18 @@ list(
 
 ```{r}
 #| component: valuebox
+#| title: Statewide vote share of Democrat votes
+list(
+    icon = "hash",
+    color = "primary",
+    value = round(democrat_vote_share, digits = 3)
+)
+```
+
+### Column
+
+```{r}
+#| component: valuebox
 #| title: Number of districts won by Republicans
 list(
     icon = "hash",
@@ -557,16 +570,16 @@ list(
 )
 ```
 
-## Row
-
-:::{.card}
-
-The vote share for Democrats and Republicans in each district:
 ```{r}
-vote_share_table |> gt()
+#| component: valuebox
+#| title: Statewide vote share of Republican votes
+list(
+    icon = "hash",
+    color = "danger",
+    value = round(republican_vote_share, digits = 3)
+)
 ```
 
-:::
 
 ## Row
 
