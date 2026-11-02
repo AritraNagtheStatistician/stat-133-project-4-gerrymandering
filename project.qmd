@@ -103,6 +103,7 @@ n_rows_in_cleaned_dataset <- nrow(cleaned_srprec_data_2024)
 
 n_cols_in_cleaned_dataset <- ncol(cleaned_srprec_data_2024)
 
+write_csv(cleaned_srprec_data_2024, "data/clean/cleaned_srprec_data_2024.csv")
 ```
 
 ```{r}
@@ -246,12 +247,129 @@ deviation_in_total_votes <- sum(interpolated_votes$total_votes) - sum(cleaned_sr
 ```{r}
 #| label: part-6
 #| include: false
-# Your code here.
+
+old_districts_map <- st_read("data/shapefiles/tl_2024_06_cd119/tl_2024_06_cd119.shp")
+old_districts_map <- old_districts_map |>
+    mutate(NAMELSAD = str_remove(NAMELSAD, pattern = "Congressional District "))
+joined_old_srprec_data <- left_join(vote_totals_with_mm_score_and_wasted_votes, old_districts_map, by = join_by("congressional_district" == "NAMELSAD"))
+simulated_2024_election_data <- interpolated_votes |>
+group_by(district) |> summarize("total_votes" = sum(total_votes), 
+    "Dem_1_votes" = sum(congress_rep_D_1_votes, na.rm = TRUE), 
+    "Dem_2_votes" = sum(congress_rep_D_2_votes, na.rm = TRUE), 
+    "Ind_votes" = sum(congress_rep_independent_votes, na.rm = TRUE), 
+    "Rep_1_votes" = sum(congress_rep_R_1_votes, na.rm = TRUE),
+    "Rep_2_votes" = sum(congress_rep_R_2_votes, na.rm = TRUE)
+    ) |>
+    arrange(district) |>
+    mutate(party_that_won = as.factor(case_when((Dem_1_votes + Dem_2_votes > Rep_1_votes + Rep_2_votes) & (Dem_1_votes + Dem_2_votes > Ind_votes) ~ "D", (Dem_1_votes + Dem_2_votes < Rep_1_votes + Rep_2_votes) & (Rep_1_votes + Rep_2_votes > Ind_votes) ~ "R", 
+    (Ind_votes > Rep_1_votes + Rep_2_votes) & (Ind_votes > Dem_1_votes + Dem_2_votes) ~ "Ind", .default = NA) )) |>
+     mutate(vote_share_D = (Dem_1_votes+Dem_2_votes)/total_votes, vote_share_R = (Rep_1_votes+Rep_2_votes)/total_votes) |>
+    mutate(wasted_votes_dem = wasted_votes(Dem_1_votes+Dem_2_votes, Rep_1_votes+Rep_2_votes), wasted_votes_rep = wasted_votes(Rep_1_votes+Rep_2_votes, Dem_1_votes+Dem_2_votes))
+old_data_graph <- 
+    ggplot() +
+    geom_sf(data = joined_old_srprec_data, aes(fill = party_that_won, geometry = geometry))+
+    scale_fill_manual(values = c("blue", "red")) +
+    labs(title = "Election Results Under Original Congressional Districts", fill = "Winning Party") +
+    theme(panel.background = element_blank())
+districts_won_dataframe_old <- joined_old_srprec_data |> 
+    group_by(party_that_won) |>
+    summarize("districts_won" = n())
+districts_won_D_old <- districts_won_dataframe_old[[1, "districts_won"]]
+mean_median_score_old <- mean(joined_old_srprec_data$vote_share_D) - median(joined_old_srprec_data$vote_share_D)
+efficiency_gap_old <- (sum(joined_old_srprec_data$wasted_votes_dem) - sum(joined_old_srprec_data$wasted_votes_rep))/sum(joined_old_srprec_data$total_votes)
+new_data_graph <- ggplot() +
+    geom_sf(data = simulated_2024_election_data, aes(fill = party_that_won, geometry = geometry))+
+    scale_fill_manual(values = c("blue", "red")) +
+    labs(title = "Election Results Under AB604 Congressional Districts", fill = "Winning Party") +
+    theme(panel.background = element_blank())
+districts_won_dataframe_new <- simulated_2024_election_data |> 
+    group_by(party_that_won) |>
+    summarize("districts_won" = n())
+districts_won_D_new <- districts_won_dataframe_new[[1, "districts_won"]]
+mean_median_score_new <- mean(simulated_2024_election_data$vote_share_D) - median(simulated_2024_election_data$vote_share_D)
+efficiency_gap_new <- (sum(simulated_2024_election_data$wasted_votes_dem) - sum(simulated_2024_election_data$wasted_votes_rep))/sum(simulated_2024_election_data$total_votes)
+
 ```
 
 # Results
 
-[Your answer here.]
+## Column
+
+
+```{r}
+old_data_graph
+```
+
+
+
+```{r}
+#| component: valuebox
+#| title: Number of districts won by Democrats in actual 2024 election
+list(
+    icon = "hash",
+    color = "primary",
+    value = districts_won_D_old
+)
+```
+
+```{r}
+#| component: valuebox
+#| title: Mean-median score in actual 2024 election
+list(
+    icon = "hash",
+    color = "warning",
+    value = round(mean_median_score_old, digits = 4)
+)
+```
+
+```{r}
+#| component: valuebox
+#| title: Efficiency gap in actual 2024 election
+list(
+    icon = "hash",
+    color = "warning",
+    value = round(efficiency_gap_old, digits = 4)
+)
+```
+
+## Column
+```{r}
+new_data_graph
+```
+
+
+```{r}
+#| component: valuebox
+#| title: Number of districts won by Democrats in 2024 under AB604
+list(
+    icon = "hash",
+    color = "primary",
+    value = districts_won_D_new
+)
+```
+
+```{r}
+#| component: valuebox
+#| title: Predicted mean-median score in 2024 election under AB604
+list(
+    icon = "hash",
+    color = "warning",
+    value = round(mean_median_score_new, digits = 4)
+)
+```
+
+```{r}
+#| component: valuebox
+#| title: Predicted efficiency gap in 2024 election under AB604
+list(
+    icon = "hash",
+    color = "warning",
+    value = round(efficiency_gap_new, digits = 4)
+)
+```
+
+## Row
+The results show that the new map would have given a clear partisan advantage to Democrats of about 3 seats in the 2024 election if it were implemented. Furthermore, the doubling of the efficiency gap from -0.08 to -0.17 clearly shows that the gerrymander decreases the value of Republican votes in these districts relative to Democrat votes, thus showing clear evidence of gerrymandering. The predicted results should not be taken as fully accurate due to the exclusion of the anonymized districts from the vote sums and the overcount of votes created by the area-weighted interpolation. Given that there is a predicted shift in the favor of Democrats in 2026, it is likely that the actual partisan advantage will be even greater than this analysis shows and could possibly be enough to add 5 Democratic seats. 
 
 {{< page-code part-6 >}}
 
@@ -268,6 +386,7 @@ The data this project uses is taken from the Statewide Database, a redistricting
 |g24-candidates-by-district.csv|Statewide Database|A candidate, district, and district-type combination|
 |srprec_state_g24_v01_shp.shp|Statewide Database|SR precinct|
 |AB604.shp|CA Government|Congressional district|
+|tl_2024_06_cd119.shp|Census Bureau|Congressional District|
 
 # Data Cleaning 
 
@@ -402,7 +521,7 @@ This value is surprising because many CA districts skewed blue strongly, as will
 ### Column
 
 ::: {.card}
-Q3: How did partisan advantage vary across districts?
+Q3: How did the vote margin vary across districts?
 ```{r}
 visualization3
 ```

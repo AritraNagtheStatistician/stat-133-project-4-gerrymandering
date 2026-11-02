@@ -1,0 +1,4 @@
+- source: project.qmd
+  netlify:
+    - id: 8d607164-2da1-4943-8476-fe55793f8854
+      url: https://aquamarine-naiad-444694.netlify.app
