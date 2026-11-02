@@ -232,10 +232,11 @@ sr_shp <- sr_shp |>
   st_make_valid() |>             # fix self-intersections/bow-ties
  st_collection_extract("POLYGON")
 AB_604_dist_shp <- AB_604_dist_shp |>
-    st_transform(3310)
-spatial_and_vote_srprec_data_2024 <- left_join(sr_shp, cleaned_srprec_data_2024, join_by("SRPREC_KEY" == "srprec_key")) |>
+    st_transform(3310) |>
+    st_make_valid()
+spatial_and_vote_srprec_data_2024 <- inner_join(sr_shp, cleaned_srprec_data_2024, join_by("SRPREC_KEY" == "srprec_key")) |>
     select(County, fips_code, sr_precinct, SRPREC_KEY, election_type, geography_type, congressional_district, senate_district, equalization_board_district, total_registrations, total_votes, congress_rep_D_1_votes, congress_rep_D_2_votes, congress_rep_independent_votes, congress_rep_R_1_votes, congress_rep_R_2_votes, geometry) |>
-    rename("srprec_key" = "SRPREC_KEY")
+    rename("srprec_key" = "SRPREC_KEY") |> distinct(srprec_key, .keep_all = TRUE)
 interpolated_votes <- st_interpolate_aw(spatial_and_vote_srprec_data_2024[c("total_registrations", "total_votes", "congress_rep_D_1_votes", "congress_rep_D_2_votes", "congress_rep_independent_votes", "congress_rep_R_1_votes", "congress_rep_R_2_votes")], AB_604_dist_shp, extensive = TRUE, na.rm = TRUE) # Did na.rm = TRUE to make sure the interpolation did not return NAs. This may exclude some districts with small vote counts. 
 interpolated_votes$district <- AB_604_dist_shp$DISTRICT
 votes_by_party_and_district_table <- data.frame("District" = interpolated_votes$district, "Democrat Votes" = interpolated_votes$congress_rep_D_1_votes + interpolated_votes$congress_rep_D_2_votes, "Republican Votes" = interpolated_votes$congress_rep_R_1_votes + interpolated_votes$congress_rep_R_2_votes) |>
@@ -650,7 +651,7 @@ list(
 ```
 
 ### Column
-Unfortunately, the area-weighted interpolation added about 380,000 votes unexpectedly to the total vote count. The reason for this is unclear, but it might be due to precincts overlapping, causing double-counting in the votes. A better analysis would need to take these overlaps into account in the spatial interpolation.
+The area-weighted interpolation undercounts the total votes by about 7660. This is about 0.04% of the vote count, so it does not present a serious threat to the analysis. This lower vote count comes clearly from my deliberate decision to drop rows containing NA values, which drops some of the precincts with small anonymized vote totals so that the votes for the Democrats and Republicans in each district can be computed. Fixing this issue would require deanonymizing the data, which is infeasible. 
 
 
 {{< page-code part-5 >}}
