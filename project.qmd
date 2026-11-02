@@ -64,7 +64,7 @@ srprec_data_2024_raw <- read_csv("data/state_g24_sov_data_by_g24_srprec.csv")
 
 
 
-srprec_data_2024_step_1 <- srprec_data_2024_raw |> select(COUNTY, FIPS, SRPREC, ELECTION, SRPREC_KEY, GEO_TYPE, ADDIST, CDDIST, SDDIST, BEDIST, TOTREG, TOTVOTE, CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, CNGREP02)
+srprec_data_2024_step_1 <- srprec_data_2024_raw |> select(COUNTY, FIPS, SRPREC, ELECTION, SRPREC_KEY, GEO_TYPE, ADDIST, CDDIST, SDDIST, BEDIST, TOTREG, TOTVOTE, CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, CNGREP02) # select columns
 
 
 srprec_data_2024_step_2 <- srprec_data_2024_step_1 |> mutate(
@@ -89,7 +89,7 @@ srprec_data_2024_step_3 <- srprec_data_2024_step_2 |>  mutate(
     CNGIND01 = masked_values_to_NA_converter(CNGIND01),
     CNGREP01 = masked_values_to_NA_converter(CNGREP01),
     CNGREP02 = masked_values_to_NA_converter(CNGREP02)
-)
+) # convert *** to NAs
 
 num_rows_affected <- srprec_data_2024_step_3 |> filter(
     when_any(is.na(CNGDEM01), is.na(CNGDEM02), is.na(CNGIND01), is.na(CNGREP01), is.na(CNGREP02))
@@ -117,57 +117,57 @@ srprec_data_vote_totals <- cleaned_srprec_data_2024 |> group_by(congressional_di
     "Rep_1_votes" = sum(congress_rep_R_1_votes, na.rm = TRUE),
     "Rep_2_votes" = sum(congress_rep_R_2_votes, na.rm = TRUE)
     ) |>
-        filter(congressional_district != 0)
+        filter(congressional_district != 0) # this produces a summarized table of the vote totals across districts
 district_results_raw <- read_xlsx("data/g24-results-by-district.xlsx") 
-district_results_step1 <- data.frame("a" = rep(0, 544), "b" = rep(0,544), "c" = rep(0, 544))
-district_results_step1[1,] <- names(district_results_raw)
+district_results_step1 <- data.frame("a" = rep(0, 544), "b" = rep(0,544), "c" = rep(0, 544)) 
+district_results_step1[1,] <- names(district_results_raw) # make the names into the first row
 district_results_step1[2:544,] <- district_results_raw
 district_results_step1 <- district_results_step1 |>
-    filter(a == "District Totals" | (b %in% c("DEM", "REP", "NPP") & c %in% c("DEM", "REP", "NPP"))) 
-district_vect <- c()
+    filter(a == "District Totals" | (b %in% c("DEM", "REP", "NPP") & c %in% c("DEM", "REP", "NPP")))  # Select rows with the totals or a party header before reshaping
+district_vect <- c() 
 for (i in 1:52) {
     district_vect <- c(district_vect, i, i)
 }
 district_results_cleaned <- district_results_step1 |> 
     mutate(District = district_vect) |> 
-    slice(2*1:52) |> 
+    slice(2*1:52) |> # selects rows that contain the district results
     cbind(district_results_step1 |> rename("a1" = "a", "b1" = "b", "c1" = "c") |> slice(2*1:52-1)) |>
-    select(2,3,4,6,7) |>
-    pivot_wider(names_from = "b1", values_from = "b") |>
+    select(2,3,4,6,7) |> # bind the parties that range and the district results columnwise for reshaping
+    pivot_wider(names_from = "b1", values_from = "b") |> # Pivot to tidy first candidate results
     rename("DEM1" = "DEM", "REP1" = "REP") |>
-    pivot_wider(names_from = "c1", values_from = "c") |>
+    pivot_wider(names_from = "c1", values_from = "c") |> # Pivot to tidy 2nd candidate results
     rename("DEM2" = "DEM", "REP2" = "REP") |>
-    mutate(REP1 = case_when(District == 20 ~ REP1, .default = REP2), REP2 = case_when(District == 20 ~ REP2, .default = "0")) |>
-    replace_na(replace = list(DEM1 = "0", REP1 = "0", DEM2 = "0", NPP = "0")) |>
+    mutate(REP1 = case_when(District == 20 ~ REP1, .default = REP2), REP2 = case_when(District == 20 ~ REP2, .default = "0")) |> # Clean up REP1 and REP2 to match how they are used in the srprec data
+    replace_na(replace = list(DEM1 = "0", REP1 = "0", DEM2 = "0", NPP = "0")) |> # replace NAs with 0s to match srprec data format
     mutate(congressional_district = as.factor(District),
-    Dem_1_votes = as.numeric(DEM1),
+    Dem_1_votes = as.numeric(DEM1), 
     Dem_2_votes = as.numeric(DEM2),
     Ind_votes = as.numeric(NPP),
     Rep_1_votes = as.numeric(REP1),
     Rep_2_votes = as.numeric(REP2)
-    ) |>
-    mutate(total_votes = Dem_1_votes + Dem_2_votes + Ind_votes + Rep_1_votes + Rep_2_votes) |>
+    ) |> # rename cols to be understandable 
+    mutate(total_votes = Dem_1_votes + Dem_2_votes + Ind_votes + Rep_1_votes + Rep_2_votes) |> # calc the total votes
     select(total_votes, Dem_1_votes, Dem_2_votes, Ind_votes, Rep_1_votes, Rep_2_votes)
 
-visualization1 <- cleaned_srprec_data_2024 |> 
-    filter(sr_precinct != 99999) |>
+visualization1 <- cleaned_srprec_data_2024 |>  
+    filter(sr_precinct != 99999) |> # get rid of the precinct that corresponds to precincts with less than 10 voters
     group_by(congressional_district) |>
-    summarize("voter_turnout" = (sum(total_votes)/sum(total_registrations))*100) |>
+    summarize("voter_turnout" = (sum(total_votes)/sum(total_registrations))*100) |> # calculate voter turnout
     arrange(desc(voter_turnout)) |>
     ggplot() +
-    aes(x = fct_reorder(congressional_district, voter_turnout, .desc = TRUE), y = voter_turnout) +
+    aes(x = fct_reorder(congressional_district, voter_turnout, .desc = TRUE), y = voter_turnout) + # reorder to make the districts with the highest voter turnout easier to see
     geom_col(fill = "blue") +
     labs(title = "Voter Turnout by Congressional District", x = "Congressional District", y = "Voter Turnout (%)") +
     theme_bw() +
-    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust =  0.5)) 
+    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust =  0.5)) # clean up labels
 
 visualization2 <- srprec_data_vote_totals |>
-    filter(Dem_2_votes != 0 | Rep_2_votes != 0) |>
+    filter(Dem_2_votes != 0 | Rep_2_votes != 0) |> # filter for races with 2 candidates from the same party
     nrow()
 
 visualization3 <- srprec_data_vote_totals |>
-     filter(Dem_2_votes == 0, Rep_2_votes == 0) |>
-     mutate(vote_margin_D_over_R = (((Dem_1_votes/total_votes)*100)-((Rep_1_votes/total_votes)*100))) |>
+     filter(Dem_2_votes == 0, Rep_2_votes == 0) |> # filter out races with two candidates from the same party
+     mutate(vote_margin_D_over_R = (((Dem_1_votes/total_votes)*100)-((Rep_1_votes/total_votes)*100))) |> # calculate vote margin of D over R
      ggplot() +
      aes(x = fct_reorder(congressional_district, vote_margin_D_over_R, .desc = TRUE),
      y = vote_margin_D_over_R, fill = vote_margin_D_over_R) +
@@ -183,32 +183,32 @@ visualization3 <- srprec_data_vote_totals |>
 #| include: false
 vote_totals_with_winning_party <- srprec_data_vote_totals |>
     mutate(party_that_won = as.factor(case_when((Dem_1_votes + Dem_2_votes > Rep_1_votes + Rep_2_votes) & (Dem_1_votes + Dem_2_votes > Ind_votes) ~ "D", (Dem_1_votes + Dem_2_votes < Rep_1_votes + Rep_2_votes) & (Rep_1_votes + Rep_2_votes > Ind_votes) ~ "R", 
-    (Ind_votes > Rep_1_votes + Rep_2_votes) & (Ind_votes > Dem_1_votes + Dem_2_votes) ~ "Ind", .default = NA) )) 
+    (Ind_votes > Rep_1_votes + Rep_2_votes) & (Ind_votes > Dem_1_votes + Dem_2_votes) ~ "Ind", .default = NA) )) # Add which party won in each district
 districts_won_dataframe <- vote_totals_with_winning_party |> 
     group_by(party_that_won) |>
     summarize("districts_won" = n())
-districts_won_D <- districts_won_dataframe[[1, "districts_won"]]
-districts_won_R <- districts_won_dataframe[[2, "districts_won"]]
+districts_won_D <- districts_won_dataframe[[1, "districts_won"]] # do list subsetting to extract a numeric atomic vector
+districts_won_R <- districts_won_dataframe[[2, "districts_won"]] # do list subsetting to extract a numeric atomic vector
 wasted_votes <- function(voteA, voteB) {
-  wasted_vote_col <- case_when(voteA/(voteA+voteB) <= 0.5 ~ voteA, voteA/(voteA+voteB) > 0.5 ~ voteA-ceiling(0.5*(voteA+voteB)))
+  wasted_vote_col <- case_when(voteA/(voteA+voteB) <= 0.5 ~ voteA, voteA/(voteA+voteB) > 0.5 ~ voteA-ceiling(0.5*(voteA+voteB))) # function to calculate wasted votes given two columns
   return(wasted_vote_col)
 }
 vote_totals_with_mm_score_and_wasted_votes <- vote_totals_with_winning_party |>
-    mutate(vote_share_D = (Dem_1_votes+Dem_2_votes)/total_votes, vote_share_R = (Rep_1_votes+Rep_2_votes)/total_votes) |>
-    mutate(wasted_votes_dem = wasted_votes(Dem_1_votes+Dem_2_votes, Rep_1_votes+Rep_2_votes), wasted_votes_rep = wasted_votes(Rep_1_votes+Rep_2_votes, Dem_1_votes+Dem_2_votes))
-democrat_vote_share <- (sum(vote_totals_with_mm_score_and_wasted_votes$Dem_1_votes)+sum(vote_totals_with_mm_score_and_wasted_votes$Dem_2_votes))/sum(vote_totals_with_mm_score_and_wasted_votes$total_votes)
-republican_vote_share <- (sum(vote_totals_with_mm_score_and_wasted_votes$Rep_1_votes)+sum(vote_totals_with_mm_score_and_wasted_votes$Rep_2_votes))/sum(vote_totals_with_mm_score_and_wasted_votes$total_votes)
+    mutate(vote_share_D = (Dem_1_votes+Dem_2_votes)/total_votes, vote_share_R = (Rep_1_votes+Rep_2_votes)/total_votes) |> # add vote share col
+    mutate(wasted_votes_dem = wasted_votes(Dem_1_votes+Dem_2_votes, Rep_1_votes+Rep_2_votes), wasted_votes_rep = wasted_votes(Rep_1_votes+Rep_2_votes, Dem_1_votes+Dem_2_votes))  # add wasted votes col
+democrat_vote_share <- (sum(vote_totals_with_mm_score_and_wasted_votes$Dem_1_votes)+sum(vote_totals_with_mm_score_and_wasted_votes$Dem_2_votes))/sum(vote_totals_with_mm_score_and_wasted_votes$total_votes) 
+republican_vote_share <- (sum(vote_totals_with_mm_score_and_wasted_votes$Rep_1_votes)+sum(vote_totals_with_mm_score_and_wasted_votes$Rep_2_votes))/sum(vote_totals_with_mm_score_and_wasted_votes$total_votes) 
 mean_median_score <- mean(vote_totals_with_mm_score_and_wasted_votes$vote_share_D) - median(vote_totals_with_mm_score_and_wasted_votes$vote_share_D)
 efficiency_gap <- (sum(vote_totals_with_mm_score_and_wasted_votes$wasted_votes_dem) - sum(vote_totals_with_mm_score_and_wasted_votes$wasted_votes_rep))/sum(vote_totals_with_mm_score_and_wasted_votes$total_votes)
-viz_vote_share_dist <- vote_totals_with_mm_score_and_wasted_votes |>
+viz_vote_share_dist <- vote_totals_with_mm_score_and_wasted_votes |> 
     ggplot() +
     aes(x = vote_share_D) +
     geom_histogram(fill = "blue") +
     labs(title = "Distribution of Democrat Vote Share across Districts", x = "Vote Share for Democrats", y = "Frequency of vote share") +
     theme_bw()
-wasted_votes_intermediate_step <- vote_totals_with_mm_score_and_wasted_votes |>
-    summarize("wasted_votes_total_D" = sum(wasted_votes_dem), "wasted_votes_total_R" = sum(wasted_votes_rep))
-wasted_votes_dataframe <- data.frame("party" = c("D", "R"), "wasted_votes" = as.numeric(slice(wasted_votes_intermediate_step, 1)))
+wasted_votes_intermediate_step <- vote_totals_with_mm_score_and_wasted_votes |> 
+    summarize("wasted_votes_total_D" = sum(wasted_votes_dem), "wasted_votes_total_R" = sum(wasted_votes_rep)) # total up the wasted votes from each party
+wasted_votes_dataframe <- data.frame("party" = c("D", "R"), "wasted_votes" = as.numeric(slice(wasted_votes_intermediate_step, 1))) # reshaping to make geom_col work
 viz_wasted_votes <- wasted_votes_dataframe |>
     ggplot() +
     aes(x = party, y = wasted_votes/10^3, fill = party) +
@@ -235,13 +235,14 @@ AB_604_dist_shp <- AB_604_dist_shp |>
     st_transform(3310) |>
     st_make_valid()
 spatial_and_vote_srprec_data_2024 <- inner_join(sr_shp, cleaned_srprec_data_2024, join_by("SRPREC_KEY" == "srprec_key")) |>
-    select(County, fips_code, sr_precinct, SRPREC_KEY, election_type, geography_type, congressional_district, senate_district, equalization_board_district, total_registrations, total_votes, congress_rep_D_1_votes, congress_rep_D_2_votes, congress_rep_independent_votes, congress_rep_R_1_votes, congress_rep_R_2_votes, geometry) |>
-    rename("srprec_key" = "SRPREC_KEY") |> distinct(srprec_key, .keep_all = TRUE)
+    select(County, fips_code, sr_precinct, SRPREC_KEY, election_type, geography_type, congressional_district, senate_district, equalization_board_district, total_registrations, total_votes, congress_rep_D_1_votes, congress_rep_D_2_votes, congress_rep_independent_votes, congress_rep_R_1_votes, congress_rep_R_2_votes, geometry) |> # remove duplicate columns 
+    rename("srprec_key" = "SRPREC_KEY") |> 
+    distinct(srprec_key, .keep_all = TRUE) # Remove duplicate rows to prevent inflation of vote count in the interpolation
 interpolated_votes <- st_interpolate_aw(spatial_and_vote_srprec_data_2024[c("total_registrations", "total_votes", "congress_rep_D_1_votes", "congress_rep_D_2_votes", "congress_rep_independent_votes", "congress_rep_R_1_votes", "congress_rep_R_2_votes")], AB_604_dist_shp, extensive = TRUE, na.rm = TRUE) # Did na.rm = TRUE to make sure the interpolation did not return NAs. This may exclude some districts with small vote counts. 
 interpolated_votes$district <- AB_604_dist_shp$DISTRICT
 votes_by_party_and_district_table <- data.frame("District" = interpolated_votes$district, "Democrat Votes" = interpolated_votes$congress_rep_D_1_votes + interpolated_votes$congress_rep_D_2_votes, "Republican Votes" = interpolated_votes$congress_rep_R_1_votes + interpolated_votes$congress_rep_R_2_votes) |>
-    arrange(District)
-deviation_in_total_votes <- sum(interpolated_votes$total_votes) - sum(cleaned_srprec_data_2024$total_votes)
+    arrange(District) # create table of the predicted 2024 vote counts under AB604
+deviation_in_total_votes <- sum(interpolated_votes$total_votes) - sum(cleaned_srprec_data_2024$total_votes) # calculate the deviation between the total votes in the interpolated data and the original data to check if it is preserving sums
 ```
 
 ```{r}
@@ -250,8 +251,8 @@ deviation_in_total_votes <- sum(interpolated_votes$total_votes) - sum(cleaned_sr
 
 old_districts_map <- st_read("data/shapefiles/tl_2024_06_cd119/tl_2024_06_cd119.shp")
 old_districts_map <- old_districts_map |>
-    mutate(NAMELSAD = str_remove(NAMELSAD, pattern = "Congressional District "))
-joined_old_srprec_data <- left_join(vote_totals_with_mm_score_and_wasted_votes, old_districts_map, by = join_by("congressional_district" == "NAMELSAD"))
+    mutate(NAMELSAD = str_remove(NAMELSAD, pattern = "Congressional District ")) 
+joined_old_srprec_data <- left_join(vote_totals_with_mm_score_and_wasted_votes, old_districts_map, by = join_by("congressional_district" == "NAMELSAD")) # create joint dataset so the map can be plotted
 simulated_2024_election_data <- interpolated_votes |>
 group_by(district) |> summarize("total_votes" = sum(total_votes), 
     "Dem_1_votes" = sum(congress_rep_D_1_votes, na.rm = TRUE), 
@@ -262,13 +263,13 @@ group_by(district) |> summarize("total_votes" = sum(total_votes),
     ) |>
     arrange(district) |>
     mutate(party_that_won = as.factor(case_when((Dem_1_votes + Dem_2_votes > Rep_1_votes + Rep_2_votes) & (Dem_1_votes + Dem_2_votes > Ind_votes) ~ "D", (Dem_1_votes + Dem_2_votes < Rep_1_votes + Rep_2_votes) & (Rep_1_votes + Rep_2_votes > Ind_votes) ~ "R", 
-    (Ind_votes > Rep_1_votes + Rep_2_votes) & (Ind_votes > Dem_1_votes + Dem_2_votes) ~ "Ind", .default = NA) )) |>
-     mutate(vote_share_D = (Dem_1_votes+Dem_2_votes)/total_votes, vote_share_R = (Rep_1_votes+Rep_2_votes)/total_votes) |>
-    mutate(wasted_votes_dem = wasted_votes(Dem_1_votes+Dem_2_votes, Rep_1_votes+Rep_2_votes), wasted_votes_rep = wasted_votes(Rep_1_votes+Rep_2_votes, Dem_1_votes+Dem_2_votes))
+    (Ind_votes > Rep_1_votes + Rep_2_votes) & (Ind_votes > Dem_1_votes + Dem_2_votes) ~ "Ind", .default = NA) )) |> # Similar code to Part 4
+     mutate(vote_share_D = (Dem_1_votes+Dem_2_votes)/total_votes, vote_share_R = (Rep_1_votes+Rep_2_votes)/total_votes) |> # Similar code to Part 4
+    mutate(wasted_votes_dem = wasted_votes(Dem_1_votes+Dem_2_votes, Rep_1_votes+Rep_2_votes), wasted_votes_rep = wasted_votes(Rep_1_votes+Rep_2_votes, Dem_1_votes+Dem_2_votes)) # Similar code to Part 4
 old_data_graph <- 
     ggplot() +
     geom_sf(data = joined_old_srprec_data, aes(fill = party_that_won, geometry = geometry))+
-    scale_fill_manual(values = c("blue", "red")) +
+    scale_fill_manual(values = c("blue", "red")) + # Add the traditional political scale
     labs(title = "Election Results Under Original Congressional Districts", fill = "Winning Party") +
     theme(panel.background = element_blank())
 districts_won_dataframe_old <- joined_old_srprec_data |> 
@@ -279,7 +280,7 @@ mean_median_score_old <- mean(joined_old_srprec_data$vote_share_D) - median(join
 efficiency_gap_old <- (sum(joined_old_srprec_data$wasted_votes_dem) - sum(joined_old_srprec_data$wasted_votes_rep))/sum(joined_old_srprec_data$total_votes)
 new_data_graph <- ggplot() +
     geom_sf(data = simulated_2024_election_data, aes(fill = party_that_won, geometry = geometry))+
-    scale_fill_manual(values = c("blue", "red")) +
+    scale_fill_manual(values = c("blue", "red")) + # Add the traditional political scale
     labs(title = "Election Results Under AB604 Congressional Districts", fill = "Winning Party") +
     theme(panel.background = element_blank())
 districts_won_dataframe_new <- simulated_2024_election_data |> 
