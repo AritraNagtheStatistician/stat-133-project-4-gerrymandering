@@ -1,7 +1,15 @@
 ---
-title: Prop 50's Counterfactual Effect on the CA 2024 Election Results
+title: How Much Gerrymandering Does Prop 50 Do?
 author: Aritra Nag
-format: dashboard
+format: 
+  dashboard:
+    logo: https://stat133.berkeley.edu/fall-2026/assets/stat133_logo-main.png
+    nav-buttons: 
+      - icon: github
+        href: https://github.com/AritraNagtheStatistician
+ 
+    
+
 ---
 
 <!--
@@ -55,6 +63,7 @@ library(tidyverse)
 library(gt)
 library(sf)
 library(DT)
+
 ```
 
 ```{r}
@@ -393,6 +402,8 @@ The data this project uses is taken from the Statewide Database, a redistricting
 # Data Cleaning 
 
 ## Row
+
+### Column
 ::: {.card}
 * 1st Problem: The classes of many columns did not correspond to their actual meanings. 
 * Example: ADDIST was a numerical class even though it was an identifier for an assembly district.
@@ -402,16 +413,14 @@ Evidence for the problem:
 raw_list <- sapply(srprec_data_2024_step_1, class)
 remove_names_from_raw_list <- raw_list
 names(remove_names_from_raw_list) <- c()
-data.frame(`Column names` = names(raw_list), Classes = remove_names_from_raw_list) |> datatable(
-    options = list(pageLength = 3)
-)
+data.frame(`Column names` = names(raw_list), Classes = remove_names_from_raw_list) |> datatable() 
 ```
 
 * Partial solution: Converted categorical variables to unordered factors. The numerical values were handled in the next step.
 `{r} nrow(srprec_data_2024_step_2)` rows were affected.
 :::
 
-## Row
+### Column
 
 ::: {.card}
 * 2nd problem: The missing values for the CNGDEM01, CNGDEM02, CNGIND01, CNGREP01, and CNGREP02 columns were disguised as "\*\*\*" as a way to anonymize results for districts with small total vote counts.
@@ -427,21 +436,22 @@ srprec_data_2024_step_2 |> filter(
 * `{r} num_rows_affected` rows were affected. 
 ::: 
 
-## Row 
+### Column
 
 ::: {.card}
 * 3rd problem: The names were hard to understand due to being overly abbreviated.
 
-*Evidence for the problem:
+Evidence for the problem:
 ```{r}
-data.frame(names(srprec_data_2024_step_3)) |> rename(names = names.srprec_data_2024_step_3.) |> gt()
+data.frame(names(srprec_data_2024_step_3)) |> rename(names = names.srprec_data_2024_step_3.) |> datatable()
+
 ```
 
 * Solution: Used "rename" to rename the rows.
 * No rows were affected on this step since it just affected the names. 
 :::
 
-### Column
+## Row 
 
 ```{r}
 #| component: valuebox
@@ -465,7 +475,7 @@ list(
 
 {{< page-code part-2 >}}
 
-# Exploratory Analysis
+# Exploratory Analysis {scrolling="true"}
 
 ## Row
 
@@ -477,7 +487,7 @@ The results for the vote totals from the srprec data and the district results da
 ::: {.card}
 Total vote counts from srprec data:
 ```{r}
-srprec_data_vote_totals |> datatable(options = list(pageLength = 5))
+srprec_data_vote_totals |> datatable()
 ```
 :::
 
@@ -485,7 +495,7 @@ srprec_data_vote_totals |> datatable(options = list(pageLength = 5))
 ::: {.card}
 Total vote counts from district results data:
 ```{r}
-district_results_cleaned |> datatable(options = list(pageLength = 5))
+district_results_cleaned |> datatable()
 ```
 :::
 
@@ -504,7 +514,7 @@ Answer: The voter turnout varies from about 55% to 80%. This is historically hig
 
  
 
-### Column
+### Column 
 
 Q2: How many congressional districts had 2 people from the same party run?
 ```{r}
@@ -528,7 +538,7 @@ Q3: How did the vote margin vary across districts?
 visualization3
 ```
 
-Answer: Most districts ranged from solidly blue to leaning blue, although there were a few districts that were strongly red such as district 1. This might reflect their location in more rural areas like the Central Valley. 
+Answer: Most districts ranged from solidly blue to leaning blue, although there were a few districts that were strongly red such as district 1. 
 :::
 
 
@@ -634,7 +644,7 @@ I estimated the 2024 votes in the new districts using area-weighted interpolatio
 :::{.card}
 Table of the votes for the Democrat and Republican parties by district:
 ```{r}
-votes_by_party_and_district_table |> gt()
+votes_by_party_and_district_table |> datatable()
 ```
 
 :::
