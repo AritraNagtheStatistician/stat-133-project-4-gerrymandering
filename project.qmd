@@ -251,7 +251,8 @@ deviation_in_total_votes <- sum(interpolated_votes$total_votes) - sum(cleaned_sr
 
 old_districts_map <- st_read("data/shapefiles/tl_2024_06_cd119/tl_2024_06_cd119.shp")
 old_districts_map <- old_districts_map |>
-    mutate(NAMELSAD = str_remove(NAMELSAD, pattern = "Congressional District ")) 
+    mutate(NAMELSAD = str_remove(NAMELSAD, pattern = "Congressional District ")) |>
+    st_transform(3310)
 joined_old_srprec_data <- left_join(vote_totals_with_mm_score_and_wasted_votes, old_districts_map, by = join_by("congressional_district" == "NAMELSAD")) # create joint dataset so the map can be plotted
 simulated_2024_election_data <- interpolated_votes |>
 group_by(district) |> summarize("total_votes" = sum(total_votes), 
