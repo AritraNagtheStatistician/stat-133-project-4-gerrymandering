@@ -155,9 +155,9 @@ district_results_cleaned <- district_results_step1 |>
     Rep_1_votes = as.numeric(REP1),
     Rep_2_votes = as.numeric(REP2)
     ) |> # rename cols to be understandable 
-    mutate(total_votes = Dem_1_votes + Dem_2_votes + Ind_votes + Rep_1_votes + Rep_2_votes) |> # calc the total votes
-    select(total_votes, Dem_1_votes, Dem_2_votes, Ind_votes, Rep_1_votes, Rep_2_votes)
-
+    mutate(congressional_district = seq(1,52), total_votes = Dem_1_votes + Dem_2_votes + Ind_votes + Rep_1_votes + Rep_2_votes) |> # calc the total votes, add district number back
+    select(congressional_district, total_votes, Dem_1_votes, Dem_2_votes, Ind_votes, Rep_1_votes, Rep_2_votes)
+write_csv(district_results_cleaned, "data/clean/district_results_2024_cleaned.csv") # write the cleaned district results data to data/clean
 visualization1 <- cleaned_srprec_data_2024 |>  
     filter(sr_precinct != 99999) |> # get rid of the precinct that corresponds to precincts with less than 10 voters
     group_by(congressional_district) |>
