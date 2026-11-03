@@ -479,7 +479,7 @@ list(
 
 ## Row
 
-The results for the vote totals from the srprec data and the district results data differed because the vote totals from the srprec data excluded both the anonymized districts for the party votes and the results for districts with 1-9 people were lumped into a 99999 precinct with congressional district 0 to anonymize the data for these small districts. 
+The results for the vote totals from the srprec data and the district results data differed because the vote totals from the srprec data excluded both the anonymized districts for the party votes and the results for districts with 1-9 people that were lumped into a 99999 precinct with congressional district 0. 
 
 ## Row
 
